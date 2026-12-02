@@ -1,0 +1,24 @@
+package com.example.applibre
+
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+
+// Convierte el error técnico de Firebase en un mensaje claro en español
+fun mensajeDeError(e: Exception): String = when (e) {
+    is FirebaseNetworkException -> "No hay conexión a internet"
+    // Debe ir antes que InvalidCredentials, porque es una subclase suya
+    is FirebaseAuthWeakPasswordException -> "La contraseña debe tener al menos 6 caracteres"
+    is FirebaseAuthUserCollisionException -> "Ese correo ya tiene una cuenta"
+    is FirebaseAuthInvalidUserException, is FirebaseAuthInvalidCredentialsException ->
+        if ((e as FirebaseAuthException).errorCode == "ERROR_INVALID_EMAIL")
+            "El correo no es válido"
+        else
+            "Correo o contraseña incorrectos"   // genérico a propósito, por seguridad
+    is FirebaseTooManyRequestsException -> "Demasiados intentos. Prueba más tarde"
+    else -> "Algo ha fallado. Inténtalo de nuevo"
+}

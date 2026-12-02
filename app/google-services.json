@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "780728329851",
+    "project_id": "applibre-f5ad0",
+    "storage_bucket": "applibre-f5ad0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:780728329851:android:727cc3e00e1e00af21e4de",
+        "android_client_info": {
+          "package_name": "com.example.applibre"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_nI90Vz7KjhfQDe1ZGKjU_ngbzi11mGM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

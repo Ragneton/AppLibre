@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.3.6"
+    /// Añadir los servicios de google
+    id("com.google.gms.google-services")
 
 }
 
@@ -68,4 +70,10 @@ dependencies {
 
     // Glide: cargar imágenes desde Internet
     implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    // Dependencias del firebase
+    // Dependencias del firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
 }
