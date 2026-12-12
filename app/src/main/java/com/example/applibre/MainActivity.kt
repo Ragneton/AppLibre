@@ -7,10 +7,12 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
-import com.google.firebase.auth.FirebaseAuth                 // NUEVO
-import com.google.firebase.firestore.FirebaseFirestore       // NUEVO
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -18,31 +20,25 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // NUEVO: si no hay usuario (la sesión caducó), volvemos a Login
-        val usuario = FirebaseAuth.getInstance().currentUser
-        if (usuario == null) {
+        // Si no hay usuario (la sesión caducó), volvemos a Login
+        if (!viewModel.haySesion()) {
             irALogin()
             return
         }
 
         setContentView(R.layout.activity_main)
 
-        // NUEVO: leer el perfil del usuario en Firestore y mostrar el saludo
+        // El saludo lo calcula el ViewModel; aquí solo se pinta
         val tvSaludo = findViewById<TextView>(R.id.tvSaludo)
-        tvSaludo.text = "Hola"
-        FirebaseFirestore.getInstance().collection("usuarios").document(usuario.uid).get()
-            .addOnSuccessListener { doc ->
-                // La lectura va DENTRO de la respuesta, porque llega más tarde
-                val nombre = doc.getString("nombre") ?: usuario.email ?: ""
-                tvSaludo.text = "¡Hola, $nombre!"
+        viewModel.cargarSaludo()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.saludo.collect { tvSaludo.text = it }
             }
-            .addOnFailureListener {
-                tvSaludo.text = "¡Hola, ${usuario.email ?: ""}!"
-            }
+        }
 
-        // NUEVO: cerrar sesión
         findViewById<Button>(R.id.botonCerrarSesion).setOnClickListener {
-            FirebaseAuth.getInstance().signOut()
+            viewModel.cerrarSesion()
             irALogin()
         }
 
@@ -87,7 +83,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // NUEVO: abre Login y borra el historial de pantallas
+    // Abre Login y borra el historial de pantallas
     private fun irALogin() {
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

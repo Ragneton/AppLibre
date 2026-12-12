@@ -12,18 +12,22 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
-    private val auth = FirebaseAuth.getInstance()
+    private val viewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Sesión: si Firebase ya recuerda a un usuario, vamos directos a la principal
-        if (auth.currentUser != null) {
+        // Sesión: si ya hay un usuario, vamos directos a la principal
+        if (viewModel.haySesion()) {
             abrirPrincipal()
             return
         }
@@ -37,7 +41,7 @@ class LoginActivity : AppCompatActivity() {
         val tvIrRegistro = findViewById<TextView>(R.id.tvIrRegistro)
         val ivOjo = findViewById<ImageView>(R.id.ivOjoLogin)
 
-        // Mejora: Mostrar contraseña
+        // Mejora: mostrar contraseña
         ivOjo.setOnClickListener {
             if (etPassword.transformationMethod is PasswordTransformationMethod) {
                 etPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
@@ -49,11 +53,33 @@ class LoginActivity : AppCompatActivity() {
             etPassword.setSelection(etPassword.text.length)
         }
 
+        // La Activity solo escucha el estado que le da el ViewModel
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.estado.collect { estado ->
+                    when (estado) {
+                        is EstadoAuth.Reposo -> {}
+                        is EstadoAuth.Cargando -> {
+                            progress.visibility = View.VISIBLE
+                            btnLogin.isEnabled = false
+                        }
+                        is EstadoAuth.Exito -> abrirPrincipal()
+                        is EstadoAuth.Error -> {
+                            progress.visibility = View.GONE
+                            btnLogin.isEnabled = true
+                            Toast.makeText(this@LoginActivity, estado.mensaje, Toast.LENGTH_LONG).show()
+                            viewModel.reiniciar()
+                        }
+                    }
+                }
+            }
+        }
+
         btnLogin.setOnClickListener {
             val correo = etCorreo.text.toString().trim()
             val password = etPassword.text.toString()
 
-            // 1. Validación en local: no molestamos a Firebase con datos malos
+            // Validación en local: no molestamos a Firebase con datos malos
             if (correo.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "Rellena el correo y la contraseña", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -63,18 +89,7 @@ class LoginActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // 2. Mostrar carga y bloquear el botón mientras se espera
-            progress.visibility = View.VISIBLE
-            btnLogin.isEnabled = false
-
-            // 3. Operación asíncrona: el resultado llega en estos bloques
-            auth.signInWithEmailAndPassword(correo, password)
-                .addOnSuccessListener { abrirPrincipal() }
-                .addOnFailureListener { e ->
-                    progress.visibility = View.GONE
-                    btnLogin.isEnabled = true
-                    Toast.makeText(this, mensajeDeError(e), Toast.LENGTH_LONG).show()
-                }
+            viewModel.iniciarSesion(correo, password)
         }
 
         tvIrRegistro.setOnClickListener {

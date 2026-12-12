@@ -12,15 +12,16 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.Timestamp
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
 class RegistroActivity : AppCompatActivity() {
 
-    private val auth = FirebaseAuth.getInstance()
-    private val db = FirebaseFirestore.getInstance()
+    private val viewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +36,7 @@ class RegistroActivity : AppCompatActivity() {
         val tvVolver = findViewById<TextView>(R.id.tvVolverLogin)
         val ivOjo = findViewById<ImageView>(R.id.ivOjoRegistro)
 
-        // Mejora: Mostrar contraseña
+        // Mejora: mostrar contraseña
         ivOjo.setOnClickListener {
             if (etPassword.transformationMethod is PasswordTransformationMethod) {
                 etPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
@@ -48,13 +49,37 @@ class RegistroActivity : AppCompatActivity() {
             }
         }
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.estado.collect { estado ->
+                    when (estado) {
+                        is EstadoAuth.Reposo -> {}
+                        is EstadoAuth.Cargando -> {
+                            progress.visibility = View.VISIBLE
+                            btnCrear.isEnabled = false
+                        }
+                        is EstadoAuth.Exito -> {
+                            estado.aviso?.let { aviso(it) }
+                            abrirPrincipal()
+                        }
+                        is EstadoAuth.Error -> {
+                            progress.visibility = View.GONE
+                            btnCrear.isEnabled = true
+                            Toast.makeText(this@RegistroActivity, estado.mensaje, Toast.LENGTH_LONG).show()
+                            viewModel.reiniciar()
+                        }
+                    }
+                }
+            }
+        }
+
         btnCrear.setOnClickListener {
             val nombre = etNombre.text.toString().trim()
             val correo = etCorreo.text.toString().trim()
             val password = etPassword.text.toString()
             val repetir = etRepetir.text.toString()
 
-            // 1. Validar en local (si algo falla, avisamos y NO seguimos)
+            // Validar en local (si algo falla, avisamos y NO seguimos)
             if (nombre.isEmpty() || correo.isEmpty() || password.isEmpty() || repetir.isEmpty()) {
                 aviso("Rellena todos los campos"); return@setOnClickListener
             }
@@ -68,40 +93,7 @@ class RegistroActivity : AppCompatActivity() {
                 aviso("Las contraseñas no coinciden"); return@setOnClickListener
             }
 
-            // 2. Mostrar carga y bloquear el botón
-            progress.visibility = View.VISIBLE
-            btnCrear.isEnabled = false
-
-            // 3. Crear la cuenta en Authentication (asíncrono)
-            auth.createUserWithEmailAndPassword(correo, password)
-                .addOnSuccessListener { resultado ->
-                    val uid = resultado.user?.uid
-                    if (uid == null) {
-                        progress.visibility = View.GONE
-                        btnCrear.isEnabled = true
-                        aviso("Algo ha fallado. Inténtalo de nuevo")
-                        return@addOnSuccessListener
-                    }
-
-                    // 4. Guardar el perfil en Firestore: usuarios/{uid}
-                    val perfil = hashMapOf<String, Any>(
-                        "nombre" to nombre,
-                        "email" to correo,
-                        "fechaRegistro" to Timestamp.now()
-                    )
-                    db.collection("usuarios").document(uid).set(perfil)
-                        .addOnSuccessListener { abrirPrincipal() }
-                        .addOnFailureListener {
-                            // La cuenta existe, pero el perfil no se guardó
-                            aviso("Cuenta creada, pero no se pudo guardar tu perfil")
-                            abrirPrincipal()
-                        }
-                }
-                .addOnFailureListener { e ->
-                    progress.visibility = View.GONE
-                    btnCrear.isEnabled = true
-                    Toast.makeText(this, mensajeDeError(e), Toast.LENGTH_LONG).show()
-                }
+            viewModel.registrar(nombre, correo, password)
         }
 
         tvVolver.setOnClickListener { finish() }
