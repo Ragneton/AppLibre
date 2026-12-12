@@ -48,6 +48,8 @@ class MainActivity : AppCompatActivity() {
         val btnPokedex = findViewById<Button>(R.id.botonPokedex)
         val btnHistorial = findViewById<Button>(R.id.botonHistorial)
         val btnExplorar = findViewById<Button>(R.id.botonExplorarPokedex)
+        val btnPerfil = findViewById<Button>(R.id.botonMiPerfil)
+        val btnUsuarios = findViewById<Button>(R.id.botonUsuarios)
 
         val prefs = getSharedPreferences("Nombres", MODE_PRIVATE)
         editNombre.setText(prefs.getString("Nombre_guardado", ""))
@@ -80,6 +82,14 @@ class MainActivity : AppCompatActivity() {
 
         btnExplorar.setOnClickListener {
             startActivity(Intent(this, PokedexActivity::class.java))
+        }
+
+        btnPerfil.setOnClickListener {
+            startActivity(Intent(this, PerfilActivity::class.java))
+        }
+
+        btnUsuarios.setOnClickListener {
+            startActivity(Intent(this, UsuariosActivity::class.java))
         }
     }
 

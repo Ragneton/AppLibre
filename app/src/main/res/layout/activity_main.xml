@@ -59,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="Ver Pokédex" />
+            android:text="Añadir Pokemon" />
 
         <Button
             android:id="@+id/botonHistorial"
@@ -74,6 +74,29 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:text="Explorar Pokedex" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/botonMiPerfil"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Mi perfil" />
+
+            <Button
+                android:id="@+id/botonUsuarios"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="Comunidad" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/botonCerrarSesion"

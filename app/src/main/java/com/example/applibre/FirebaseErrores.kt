@@ -7,6 +7,8 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.TimeoutCancellationException
 
 // Convierte el error técnico de Firebase en un mensaje claro en español
 fun mensajeDeError(e: Exception): String = when (e) {
@@ -20,5 +22,11 @@ fun mensajeDeError(e: Exception): String = when (e) {
         else
             "Correo o contraseña incorrectos"   // genérico a propósito, por seguridad
     is FirebaseTooManyRequestsException -> "Demasiados intentos. Prueba más tarde"
+    is FirebaseFirestoreException -> when (e.code) {
+        FirebaseFirestoreException.Code.UNAVAILABLE -> "No hay conexión a internet"
+        FirebaseFirestoreException.Code.PERMISSION_DENIED -> "No tienes permiso para hacer eso"
+        else -> "Algo ha fallado. Inténtalo de nuevo"
+    }
+    is TimeoutCancellationException -> "No hay conexión o es demasiado lenta"
     else -> "Algo ha fallado. Inténtalo de nuevo"
 }
