@@ -16,6 +16,7 @@ import com.example.applibre.network.CloudinaryClient
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import com.google.firebase.firestore.SetOptions
 import kotlin.time.Duration.Companion.milliseconds
 
 class ComunidadRepository {
@@ -162,6 +163,65 @@ class ComunidadRepository {
         val preset = CloudinaryClient.PRESET.toRequestBody("text/plain".toMediaType())
         return withTimeout(30_000.milliseconds) {
             CloudinaryClient.api.subirImagen(CloudinaryClient.CLOUD_NAME, archivo, preset).url
+        }
+    }
+
+    // Apartado de los mensajes:
+    private fun aMensaje(doc: DocumentSnapshot) = Mensaje(
+        id = doc.id,
+        autorUid = doc.getString("autorUid") ?: "",
+        texto = doc.getString("texto") ?: "",
+        fecha = doc.getTimestamp("fecha", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()
+    )
+
+    // Los dos uid ordenados y unidos con "_": A->B y B->A dan siempre el mismo id
+    private fun idConversacion(otroUid: String): String {
+        val miUid = auth.currentUser?.uid ?: throw IllegalStateException("Sin sesión")
+        return listOf(miUid, otroUid).sorted().joinToString("_")
+    }
+
+    // TIEMPO REAL: emite la lista de mensajes cada vez que llega uno nuevo.
+    // Se activa al recoger el Flow y se apaga al dejar de recogerlo (awaitClose).
+    fun escucharMensajes(otroUid: String): Flow<List<Mensaje>> = callbackFlow {
+        val escucha = db.collection("conversaciones").document(idConversacion(otroUid))
+            .collection("mensajes")                          // subcolección
+            .orderBy("fecha", Query.Direction.ASCENDING)     // del más antiguo al más nuevo
+            .limitToLast(100)                                // solo los últimos 100
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                if (snapshot != null) {
+                    trySend(snapshot.documents.map { aMensaje(it) })
+                }
+            }
+        awaitClose { escucha.remove() }
+    }
+
+    suspend fun enviarMensaje(otroUid: String, texto: String) {
+        val miUid = auth.currentUser?.uid ?: throw IllegalStateException("Sin sesión")
+        val conversacion = db.collection("conversaciones").document(idConversacion(otroUid))
+
+        withTimeout(10_000.milliseconds) {
+            // 1. Crear la conversación si no existe, o actualizar el último mensaje si ya existe
+            conversacion.set(
+                mapOf(
+                    "participantes" to listOf(miUid, otroUid),
+                    "ultimoMensaje" to texto,
+                    "fechaUltimo" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            ).await()
+
+            // 2. Añadir el mensaje a la subcolección
+            conversacion.collection("mensajes").add(
+                mapOf(
+                    "autorUid" to miUid,
+                    "texto" to texto,
+                    "fecha" to FieldValue.serverTimestamp()
+                )
+            ).await()
         }
     }
 }

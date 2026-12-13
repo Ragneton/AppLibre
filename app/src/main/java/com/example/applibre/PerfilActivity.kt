@@ -1,5 +1,6 @@
 package com.example.applibre
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -62,6 +63,13 @@ class PerfilActivity : AppCompatActivity() {
             soloLectura(etDescripcion)
             btnGuardar.visibility = View.GONE
             btnEnviar.visibility = View.VISIBLE   // se activará en la Fase 4
+
+            btnEnviar.setOnClickListener {
+                val intent = Intent(this, ChatActivity::class.java)
+                intent.putExtra("uid", uid)
+                intent.putExtra("nombre", etNombre.text.toString())
+                startActivity(intent)
+            }
         }
 
         viewModel.cargar(uid)
