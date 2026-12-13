@@ -85,17 +85,29 @@
                 android:id="@+id/botonMiPerfil"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="Mi perfil" />
+                android:text="Perfil"
+                android:textSize="13sp" />
 
             <Button
                 android:id="@+id/botonUsuarios"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="Comunidad" />
+                android:text="Usuarios"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/botonFeed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="Feed"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <Button

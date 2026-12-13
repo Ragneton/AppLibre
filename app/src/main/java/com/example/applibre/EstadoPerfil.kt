@@ -1,6 +1,7 @@
 package com.example.applibre
 
 import com.example.applibre.data.Perfil
+import com.example.applibre.data.Post
 
 sealed class EstadoPerfil {
     object Cargando : EstadoPerfil()
@@ -13,4 +14,10 @@ sealed class EstadoUsuarios {
     object Cargando : EstadoUsuarios()
     data class Exito(val usuarios: List<Perfil>) : EstadoUsuarios()
     data class Error(val mensaje: String) : EstadoUsuarios()
+}
+
+sealed class EstadoFeed {
+    object Cargando : EstadoFeed()
+    data class Exito(val posts: List<Post>) : EstadoFeed()
+    data class Error(val mensaje: String) : EstadoFeed()
 }
