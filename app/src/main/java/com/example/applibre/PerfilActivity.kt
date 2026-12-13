@@ -15,6 +15,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
+import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
 
 class PerfilActivity : AppCompatActivity() {
 
@@ -36,11 +38,23 @@ class PerfilActivity : AppCompatActivity() {
         val btnGuardar = findViewById<Button>(R.id.btnGuardarPerfil)
         val btnEnviar = findViewById<Button>(R.id.btnEnviarMensaje)
         val progress = findViewById<ProgressBar>(R.id.progressPerfil)
+        val btnCambiarFoto = findViewById<Button>(R.id.btnCambiarFoto)
+        var fotoElegida: Uri? = null
+
+        val selector = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                fotoElegida = uri
+                Glide.with(this).load(uri).circleCrop().into(ivFoto)   // vista previa
+            }
+        }
+        btnCambiarFoto.setOnClickListener { selector.launch("image/*") }
+
 
         findViewById<Button>(R.id.btnVolverPerfil).setOnClickListener { finish() }
 
         if (esMiPerfil) {
             tvTitulo.text = "Mi perfil"
+            btnCambiarFoto.visibility = View.VISIBLE
         } else {
             // Perfil de otro usuario: solo lectura
             tvTitulo.text = "Perfil"
@@ -95,7 +109,8 @@ class PerfilActivity : AppCompatActivity() {
                 Toast.makeText(this, "El nombre no puede estar vacío", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            viewModel.guardar(nombre, descripcion)
+            viewModel.guardar(nombre, descripcion, fotoElegida)
+            fotoElegida = null
         }
     }
 

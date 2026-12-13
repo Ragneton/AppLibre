@@ -28,5 +28,7 @@ fun mensajeDeError(e: Throwable): String = when (e) {
         else -> "Algo ha fallado. Inténtalo de nuevo"
     }
     is TimeoutCancellationException -> "No hay conexión o es demasiado lenta"
+    is java.io.IOException -> "No hay conexión a internet"
+    is retrofit2.HttpException -> "No se ha podido subir la imagen"
     else -> "Algo ha fallado. Inténtalo de nuevo"
 }

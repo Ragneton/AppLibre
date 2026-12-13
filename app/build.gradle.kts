@@ -77,4 +77,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+
+    // Implementacion cloudinary
+    // Para construir la petición con archivo (multipart). Retrofit ya lo usa por dentro.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

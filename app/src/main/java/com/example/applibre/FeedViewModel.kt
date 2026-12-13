@@ -1,6 +1,5 @@
 package com.example.applibre
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.applibre.data.ComunidadRepository
 import com.example.applibre.data.Post
@@ -11,9 +10,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
 
 // Toodo lo de publicaciones en un solo ViewModel: ver el feed, publicar y borrar
-class FeedViewModel : ViewModel() {
+class FeedViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repositorio = ComunidadRepository()
 
@@ -34,11 +36,12 @@ class FeedViewModel : ViewModel() {
 
     fun uidActual(): String? = repositorio.uidActual()
 
-    fun publicar(texto: String) {
+    fun publicar(texto: String, imagen: Uri?) {
         _publicacion.value = EstadoOperacion.Cargando
         viewModelScope.launch {
             try {
-                repositorio.crearPost(texto)
+                val bytes = imagen?.let { comprimirImagen(getApplication(), it) }
+                repositorio.crearPost(texto, bytes)
                 _publicacion.value = EstadoOperacion.Exito()
             } catch (e: Exception) {
                 _publicacion.value = EstadoOperacion.Error(mensajeDeError(e))

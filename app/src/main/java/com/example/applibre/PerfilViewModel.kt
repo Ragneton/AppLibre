@@ -7,8 +7,11 @@ import com.example.applibre.data.Perfil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
 
-class PerfilViewModel : ViewModel() {
+class PerfilViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repositorio = ComunidadRepository()
 
@@ -37,17 +40,21 @@ class PerfilViewModel : ViewModel() {
         }
     }
 
-    fun guardar(nombre: String, descripcion: String) {
+    fun guardar(nombre: String, descripcion: String, foto: Uri?) {
         val anterior = perfilActual ?: return
         _estado.value = EstadoPerfil.Cargando
         viewModelScope.launch {
             try {
-                repositorio.guardarPerfil(nombre, descripcion)
-                val nuevo = anterior.copy(nombre = nombre, descripcion = descripcion)
+                val bytes = foto?.let { comprimirImagen(getApplication(), it) }
+                val nuevaUrl = repositorio.guardarPerfil(nombre, descripcion, bytes)
+                val nuevo = anterior.copy(
+                    nombre = nombre,
+                    descripcion = descripcion,
+                    fotoUrl = nuevaUrl ?: anterior.fotoUrl
+                )
                 perfilActual = nuevo
                 _estado.value = EstadoPerfil.Datos(nuevo, "Perfil guardado")
             } catch (e: Exception) {
-                // Volvemos a los datos anteriores y avisamos del fallo
                 _estado.value = EstadoPerfil.Datos(anterior, mensajeDeError(e))
             }
         }

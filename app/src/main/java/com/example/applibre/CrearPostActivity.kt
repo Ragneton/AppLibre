@@ -12,6 +12,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import android.net.Uri
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
+import com.bumptech.glide.Glide
 
 class CrearPostActivity : AppCompatActivity() {
 
@@ -24,6 +28,19 @@ class CrearPostActivity : AppCompatActivity() {
         val etTexto = findViewById<EditText>(R.id.etTextoPost)
         val btnPublicar = findViewById<Button>(R.id.btnPublicar)
         val progress = findViewById<ProgressBar>(R.id.progressCrearPost)
+        val btnImagen = findViewById<Button>(R.id.btnElegirImagen)
+        val ivPrevia = findViewById<ImageView>(R.id.ivPrevia)
+        var imagenElegida: Uri? = null
+
+        // Selector de galería: devuelve la dirección (Uri) de la imagen elegida, o null si se cancela
+        val selector = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                imagenElegida = uri
+                ivPrevia.visibility = View.VISIBLE
+                Glide.with(this).load(uri).into(ivPrevia)   // vista previa
+            }
+        }
+        btnImagen.setOnClickListener { selector.launch("image/*") }
 
         findViewById<Button>(R.id.btnCancelarPost).setOnClickListener { finish() }
 
@@ -57,7 +74,7 @@ class CrearPostActivity : AppCompatActivity() {
                 Toast.makeText(this, "Escribe algo para publicar", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            viewModel.publicar(texto)
+            viewModel.publicar(texto, imagenElegida)
         }
     }
 }

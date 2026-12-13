@@ -12,6 +12,11 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import com.example.applibre.network.CloudinaryClient
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import kotlin.time.Duration.Companion.milliseconds
 
 class ComunidadRepository {
     private val auth = FirebaseAuth.getInstance()
@@ -77,14 +82,20 @@ class ComunidadRepository {
 
     // update cambia solo estos campos y respeta el resto (por ejemplo fotoUrl).
     // Sin conexión Firestore se queda esperando, así que ponemos un límite de tiempo.
-    suspend fun guardarPerfil(nombre: String, descripcion: String) {
+    // Devuelve la URL de la foto nueva si se cambió, o null si no
+    suspend fun guardarPerfil(nombre: String, descripcion: String, fotoBytes: ByteArray?): String? {
         val uid = auth.currentUser?.uid ?: throw IllegalStateException("Sin sesión")
-        withTimeout(10_000.milliseconds) {
-            db.collection("usuarios").document(uid)
-                .update(mapOf("nombre" to nombre, "descripcion" to descripcion)).await()
-        }
-    }
 
+        val fotoUrl = fotoBytes?.let { subirImagen(it) }
+
+        val cambios = mutableMapOf<String, Any>("nombre" to nombre, "descripcion" to descripcion)
+        if (fotoUrl != null) cambios["fotoUrl"] = fotoUrl
+
+        withTimeout(10_000.milliseconds) {
+            db.collection("usuarios").document(uid).update(cambios).await()
+        }
+        return fotoUrl
+    }
     // Todos los usuarios menos yo, ordenados por nombre
     suspend fun obtenerUsuarios(): List<Perfil> {
         val miUid = auth.currentUser?.uid
@@ -122,22 +133,35 @@ class ComunidadRepository {
         awaitClose { escucha.remove() }   // apagar la escucha
     }
 
-    suspend fun crearPost(texto: String) {
+    suspend fun crearPost(texto: String, imagenBytes: ByteArray?) {
         val uid = auth.currentUser?.uid ?: throw IllegalStateException("Sin sesión")
-        // Nombre desde el perfil (nunca el correo, que no debe hacerse público)
         val nombre = obtenerPerfil(uid)?.nombre ?: "Usuario"
+
+        // Primero se sube la imagen y, solo si va bien, se guarda el post.
+        // Si la subida falla, lanza un error y no se guarda nada.
+        val imagenUrl = if (imagenBytes != null) subirImagen(imagenBytes) else ""
 
         val post = hashMapOf<String, Any>(
             "autorUid" to uid,
             "autorNombre" to nombre,
             "texto" to texto,
-            "imagenUrl" to "",
-            "fecha" to FieldValue.serverTimestamp()   // hora del servidor, no la del móvil
+            "imagenUrl" to imagenUrl,
+            "fecha" to FieldValue.serverTimestamp()
         )
         withTimeout(10_000.milliseconds) { db.collection("posts").add(post).await() }
     }
 
     suspend fun borrarPost(id: String) {
         withTimeout(10_000.milliseconds) { db.collection("posts").document(id).delete().await() }
+    }
+
+    // Sube la imagen a Cloudinary y devuelve su URL segura (la que guardamos en Firestore)
+    private suspend fun subirImagen(bytes: ByteArray): String {
+        val cuerpo = bytes.toRequestBody("image/jpeg".toMediaType())
+        val archivo = MultipartBody.Part.createFormData("file", "imagen.jpg", cuerpo)
+        val preset = CloudinaryClient.PRESET.toRequestBody("text/plain".toMediaType())
+        return withTimeout(30_000.milliseconds) {
+            CloudinaryClient.api.subirImagen(CloudinaryClient.CLOUD_NAME, archivo, preset).url
+        }
     }
 }

@@ -27,6 +27,23 @@
         android:minLines="5" />
 
     <Button
+        android:id="@+id/btnElegirImagen"
+        style="@style/BotonSecundario"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="Añadir imagen" />
+
+    <ImageView
+        android:id="@+id/ivPrevia"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="Vista previa de la imagen"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <Button
         android:id="@+id/btnPublicar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
