@@ -1,5 +1,6 @@
 package com.example.applibre
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -20,6 +21,7 @@ class ChatActivity : AppCompatActivity() {
 
     private val viewModel: ChatViewModel by viewModels()
 
+    @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
@@ -35,6 +37,7 @@ class ChatActivity : AppCompatActivity() {
         val tvMensaje = findViewById<TextView>(R.id.tvMensajeChat)
         val etMensaje = findViewById<EditText>(R.id.etMensajeChat)
         val btnEnviar = findViewById<Button>(R.id.btnEnviarChat)
+        val btnVolver = findViewById<Button>(R.id.btnVolverChat)
 
         recycler.layoutManager = LinearLayoutManager(this)
 
@@ -89,6 +92,10 @@ class ChatActivity : AppCompatActivity() {
             }
             viewModel.enviar(otroUid, texto)
             etMensaje.text.clear()   // vaciamos el campo
+        }
+
+        btnVolver.setOnClickListener {
+            finish()
         }
     }
 }

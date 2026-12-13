@@ -1,5 +1,6 @@
 package com.example.applibre
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -14,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import android.net.Uri
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import com.bumptech.glide.Glide
 
@@ -30,7 +32,13 @@ class CrearPostActivity : AppCompatActivity() {
         val progress = findViewById<ProgressBar>(R.id.progressCrearPost)
         val btnImagen = findViewById<Button>(R.id.btnElegirImagen)
         val ivPrevia = findViewById<ImageView>(R.id.ivPrevia)
+        val btnCancelarPost = findViewById<Button>(R.id.btnCancelarPost)
         var imagenElegida: Uri? = null
+        val btnPokemon = findViewById<Button>(R.id.btnAdjuntarPokemon)
+        val tvPokemon = findViewById<TextView>(R.id.tvPokemonElegido)
+        var pokemonId = 0
+        var pokemonNombre = ""
+
 
         // Selector de galería: devuelve la dirección (Uri) de la imagen elegida, o null si se cancela
         val selector = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -42,7 +50,23 @@ class CrearPostActivity : AppCompatActivity() {
         }
         btnImagen.setOnClickListener { selector.launch("image/*") }
 
-        findViewById<Button>(R.id.btnCancelarPost).setOnClickListener { finish() }
+        // Abrimos la Pokédex en modo selección y esperamos su resultado
+        val selectorPokemon = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { resultado ->
+            if (resultado.resultCode == RESULT_OK) {
+                pokemonId = resultado.data?.getIntExtra("idPokemon", 0) ?: 0
+                pokemonNombre = resultado.data?.getStringExtra("nombrePokemon") ?: ""
+                tvPokemon.text = "Pokémon adjunto: $pokemonNombre"
+                tvPokemon.visibility = View.VISIBLE
+            }
+        }
+
+        btnPokemon.setOnClickListener {
+            val intent = Intent(this, PokedexActivity::class.java)
+            intent.putExtra("modoSeleccion", true)
+            selectorPokemon.launch(intent)
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -68,13 +92,24 @@ class CrearPostActivity : AppCompatActivity() {
             }
         }
 
+        btnPokemon.setOnClickListener {
+            val intent = Intent(this, PokedexActivity::class.java)
+            intent.putExtra("modoSeleccion", true)
+            selectorPokemon.launch(intent)
+        }
+
         btnPublicar.setOnClickListener {
             val texto = etTexto.text.toString().trim()
             if (texto.isEmpty()) {
                 Toast.makeText(this, "Escribe algo para publicar", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            viewModel.publicar(texto, imagenElegida)
+            viewModel.publicar(texto, imagenElegida, pokemonId, pokemonNombre)
         }
+
+        btnCancelarPost.setOnClickListener {
+            finish()
+        }
+
     }
 }

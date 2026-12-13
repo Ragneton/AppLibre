@@ -36,12 +36,12 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
 
     fun uidActual(): String? = repositorio.uidActual()
 
-    fun publicar(texto: String, imagen: Uri?) {
+    fun publicar(texto: String, imagen: Uri?, pokemonId: Int = 0, pokemonNombre: String = "") {
         _publicacion.value = EstadoOperacion.Cargando
         viewModelScope.launch {
             try {
                 val bytes = imagen?.let { comprimirImagen(getApplication(), it) }
-                repositorio.crearPost(texto, bytes)
+                repositorio.crearPost(texto, bytes, pokemonId, pokemonNombre)
                 _publicacion.value = EstadoOperacion.Exito()
             } catch (e: Exception) {
                 _publicacion.value = EstadoOperacion.Error(mensajeDeError(e))

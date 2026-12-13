@@ -113,7 +113,9 @@ class ComunidadRepository {
         texto = doc.getString("texto") ?: "",
         imagenUrl = doc.getString("imagenUrl") ?: "",
         // ESTIMATE: mientras el servidor no ha puesto su hora, usa una aproximada
-        fecha = doc.getTimestamp("fecha", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()
+        fecha = doc.getTimestamp("fecha", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate(),
+        pokemonId = (doc.getLong("pokemonId") ?: 0L).toInt(),
+        pokemonNombre = doc.getString("pokemonNombre") ?: ""
     )
 
     // TIEMPO REAL: devuelve un Flow que emite la lista de posts cada vez que algo cambia.
@@ -134,12 +136,15 @@ class ComunidadRepository {
         awaitClose { escucha.remove() }   // apagar la escucha
     }
 
-    suspend fun crearPost(texto: String, imagenBytes: ByteArray?) {
+    suspend fun crearPost(
+        texto: String,
+        imagenBytes: ByteArray?,
+        pokemonId: Int,
+        pokemonNombre: String
+    ) {
         val uid = auth.currentUser?.uid ?: throw IllegalStateException("Sin sesión")
         val nombre = obtenerPerfil(uid)?.nombre ?: "Usuario"
 
-        // Primero se sube la imagen y, solo si va bien, se guarda el post.
-        // Si la subida falla, lanza un error y no se guarda nada.
         val imagenUrl = if (imagenBytes != null) subirImagen(imagenBytes) else ""
 
         val post = hashMapOf<String, Any>(
@@ -147,6 +152,8 @@ class ComunidadRepository {
             "autorNombre" to nombre,
             "texto" to texto,
             "imagenUrl" to imagenUrl,
+            "pokemonId" to pokemonId,
+            "pokemonNombre" to pokemonNombre,
             "fecha" to FieldValue.serverTimestamp()
         )
         withTimeout(10_000.milliseconds) { db.collection("posts").add(post).await() }

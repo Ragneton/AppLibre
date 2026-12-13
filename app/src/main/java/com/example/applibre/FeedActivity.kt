@@ -60,8 +60,15 @@ class FeedActivity : AppCompatActivity() {
                                 tvMensaje.visibility = View.GONE
                             }
                             recycler.adapter = PostAdapter(
-                                estado.posts, viewModel.uidActual()
-                            ) { post -> confirmarBorrado(post) }
+                                estado.posts,
+                                viewModel.uidActual(),
+                                { post -> confirmarBorrado(post) },
+                                { idPokemon ->
+                                    val intent = Intent(this@FeedActivity, PokemonDetalleActivity::class.java)
+                                    intent.putExtra("idPokemon", idPokemon)
+                                    startActivity(intent)
+                                }
+                            )
                         }
                     }
                 }

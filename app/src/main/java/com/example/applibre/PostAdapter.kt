@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -14,7 +15,8 @@ import java.util.Locale
 class PostAdapter(
     private val posts: List<Post>,
     private val miUid: String?,
-    private val alBorrar: (Post) -> Unit
+    private val alBorrar: (Post) -> Unit,
+    private val alPulsarPokemon: (Int) -> Unit
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
     private val formatoFecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -25,6 +27,9 @@ class PostAdapter(
         val texto: TextView = view.findViewById(R.id.tvTextoPost)
         val imagen: ImageView = view.findViewById(R.id.ivImagenPost)
         val borrar: TextView = view.findViewById(R.id.tvBorrarPost)
+        val filaPokemon: LinearLayout = view.findViewById(R.id.llPokemonPost)
+        val imagenPokemon: ImageView = view.findViewById(R.id.ivPokemonPost)
+        val textoPokemon: TextView = view.findViewById(R.id.tvPokemonPost)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -45,6 +50,18 @@ class PostAdapter(
             Glide.with(holder.itemView).load(post.imagenUrl).into(holder.imagen)
         } else {
             holder.imagen.visibility = View.GONE
+        }
+
+        // Pokémon adjunto (si lo hay). Como las filas se reciclan, hay que ocultarlo también si no hay.
+        if (post.pokemonId > 0) {
+            holder.filaPokemon.visibility = View.VISIBLE
+            holder.textoPokemon.text = "Pokémon adjunto: ${post.pokemonNombre}"
+            Glide.with(holder.itemView)
+                .load("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${post.pokemonId}.png")
+                .into(holder.imagenPokemon)
+            holder.filaPokemon.setOnClickListener { alPulsarPokemon(post.pokemonId) }
+        } else {
+            holder.filaPokemon.visibility = View.GONE
         }
 
         // El botón de borrar solo se ve en mis publicaciones.

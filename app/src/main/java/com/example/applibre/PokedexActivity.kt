@@ -70,9 +70,20 @@ class PokedexActivity : AppCompatActivity() {
     private fun mostrarLista(lista: List<PokemonResumen>) {
         recycler.adapter = PokemonPokedexAdapter(lista) { pokemon ->
             val id = pokemon.url.trimEnd('/').substringAfterLast('/').toInt()
-            val intent = Intent(this, PokemonDetalleActivity::class.java)
-            intent.putExtra("idPokemon", id)
-            startActivity(intent)
+
+            if (intent.getBooleanExtra("modoSeleccion", false)) {
+                // Modo selección: devolvemos el Pokémon elegido a quien nos abrió
+                val resultado = Intent()
+                resultado.putExtra("idPokemon", id)
+                resultado.putExtra("nombrePokemon", pokemon.name.replaceFirstChar { it.uppercase() })
+                setResult(RESULT_OK, resultado)
+                finish()
+            } else {
+                // Modo normal: abrir el detalle, como siempre
+                val intent = Intent(this, PokemonDetalleActivity::class.java)
+                intent.putExtra("idPokemon", id)
+                startActivity(intent)
+            }
         }
     }
 }

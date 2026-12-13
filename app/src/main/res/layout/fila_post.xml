@@ -48,6 +48,32 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
+    <LinearLayout
+        android:id="@+id/llPokemonPost"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="4dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivPokemonPost"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="Pokémon adjunto" />
+
+        <TextView
+            android:id="@+id/tvPokemonPost"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/pokedex_indigo"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <!-- Solo visible en tus propias publicaciones -->
     <TextView
         android:id="@+id/tvBorrarPost"

@@ -8,5 +8,7 @@ data class Post(
     val autorNombre: String = "",
     val texto: String = "",
     val imagenUrl: String = "",
-    val fecha: Date? = null
+    val fecha: Date? = null,
+    val pokemonId: Int = 0,
+    val pokemonNombre: String = ""
 )
