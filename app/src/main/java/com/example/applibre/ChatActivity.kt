@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.adapters.MensajeAdapter
 import com.example.applibre.viewmodels.ChatViewModel
 import kotlinx.coroutines.launch
 
@@ -62,7 +63,8 @@ class ChatActivity : AppCompatActivity() {
                             } else {
                                 tvMensaje.visibility = View.GONE
                             }
-                            recycler.adapter = MensajeAdapter(estado.mensajes, viewModel.uidActual())
+                            recycler.adapter =
+                                MensajeAdapter(estado.mensajes, viewModel.uidActual())
                             // Al llegar un mensaje, la lista baja hasta el último
                             if (estado.mensajes.isNotEmpty()) {
                                 recycler.scrollToPosition(estado.mensajes.size - 1)

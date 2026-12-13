@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.adapters.HistorialAdapter
 import com.example.applibre.viewmodels.HistorialViewModel
 import kotlinx.coroutines.launch
 

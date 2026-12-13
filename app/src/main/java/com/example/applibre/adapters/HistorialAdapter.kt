@@ -1,4 +1,4 @@
-package com.example.applibre
+package com.example.applibre.adapters
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,7 +6,9 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.R
 import com.example.applibre.data.PokemonEntity
+import com.example.applibre.imagenDelTipo
 
 class HistorialAdapter(
     private val pokemons: List<PokemonEntity>,

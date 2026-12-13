@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.applibre.network.PokemonResumen
 import kotlinx.coroutines.launch
 import android.widget.CheckBox
+import com.example.applibre.adapters.PokemonPokedexAdapter
 import com.example.applibre.viewmodels.PokedexViewModel
 
 class PokedexActivity : AppCompatActivity() {
@@ -76,7 +77,9 @@ class PokedexActivity : AppCompatActivity() {
                 // Modo selección: devolvemos el Pokémon elegido a quien nos abrió
                 val resultado = Intent()
                 resultado.putExtra("idPokemon", id)
-                resultado.putExtra("nombrePokemon", pokemon.name.replaceFirstChar { it.uppercase() })
+                resultado.putExtra(
+                    "nombrePokemon",
+                    pokemon.name.replaceFirstChar { it.uppercase() })
                 setResult(RESULT_OK, resultado)
                 finish()
             } else {

@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.adapters.PostAdapter
 import com.example.applibre.data.Post
 import com.example.applibre.viewmodels.FeedViewModel
 import kotlinx.coroutines.launch
@@ -65,7 +66,10 @@ class FeedActivity : AppCompatActivity() {
                                 viewModel.uidActual(),
                                 { post -> confirmarBorrado(post) },
                                 { idPokemon ->
-                                    val intent = Intent(this@FeedActivity, PokemonDetalleActivity::class.java)
+                                    val intent = Intent(
+                                        this@FeedActivity,
+                                        PokemonDetalleActivity::class.java
+                                    )
                                     intent.putExtra("idPokemon", idPokemon)
                                     startActivity(intent)
                                 }

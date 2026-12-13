@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.adapters.UsuarioAdapter
 import com.example.applibre.viewmodels.UsuariosViewModel
 import kotlinx.coroutines.launch
 
@@ -50,7 +51,8 @@ class UsuariosActivity : AppCompatActivity() {
                                 tvMensaje.visibility = View.GONE
                             }
                             recycler.adapter = UsuarioAdapter(estado.usuarios) { usuario ->
-                                val intent = Intent(this@UsuariosActivity, PerfilActivity::class.java)
+                                val intent =
+                                    Intent(this@UsuariosActivity, PerfilActivity::class.java)
                                 intent.putExtra("uid", usuario.uid)
                                 startActivity(intent)
                             }

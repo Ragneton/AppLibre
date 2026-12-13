@@ -1,4 +1,4 @@
-package com.example.applibre
+package com.example.applibre.adapters
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.R
 import com.example.applibre.data.Mensaje
 
 class MensajeAdapter(

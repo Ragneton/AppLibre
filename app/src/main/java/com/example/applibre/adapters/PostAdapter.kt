@@ -1,4 +1,4 @@
-package com.example.applibre
+package com.example.applibre.adapters
 
 import android.view.LayoutInflater
 import android.view.View
@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.example.applibre.R
 import com.example.applibre.data.Post
 import java.text.SimpleDateFormat
 import java.util.Locale
