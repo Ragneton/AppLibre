@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.applibre.network.PokemonResumen
 import kotlinx.coroutines.launch
 import android.widget.CheckBox
+import com.example.applibre.viewmodels.PokedexViewModel
 
 class PokedexActivity : AppCompatActivity() {
 

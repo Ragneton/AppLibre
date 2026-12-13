@@ -1,8 +1,10 @@
-package com.example.applibre
+package com.example.applibre.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.applibre.EstadoOperacion
 import com.example.applibre.data.ComunidadRepository
+import com.example.applibre.mensajeDeError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

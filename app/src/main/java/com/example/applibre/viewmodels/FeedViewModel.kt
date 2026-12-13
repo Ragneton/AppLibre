@@ -1,4 +1,4 @@
-package com.example.applibre
+package com.example.applibre.viewmodels
 
 import androidx.lifecycle.viewModelScope
 import com.example.applibre.data.ComunidadRepository
@@ -13,6 +13,10 @@ import kotlinx.coroutines.launch
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
+import com.example.applibre.EstadoFeed
+import com.example.applibre.EstadoOperacion
+import com.example.applibre.comprimirImagen
+import com.example.applibre.mensajeDeError
 
 // Toodo lo de publicaciones en un solo ViewModel: ver el feed, publicar y borrar
 class FeedViewModel(application: Application) : AndroidViewModel(application) {

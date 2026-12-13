@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.applibre.viewmodels.ChatViewModel
 import kotlinx.coroutines.launch
 
 class ChatActivity : AppCompatActivity() {

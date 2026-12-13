@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.applibre.viewmodels.AuthViewModel
 import kotlinx.coroutines.launch
 
 class RegistroActivity : AppCompatActivity() {

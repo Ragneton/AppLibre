@@ -1,6 +1,5 @@
-package com.example.applibre
+package com.example.applibre.viewmodels
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.applibre.data.ComunidadRepository
 import com.example.applibre.data.Perfil
@@ -10,6 +9,9 @@ import kotlinx.coroutines.launch
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
+import com.example.applibre.EstadoPerfil
+import com.example.applibre.comprimirImagen
+import com.example.applibre.mensajeDeError
 
 class PerfilViewModel(application: Application) : AndroidViewModel(application) {
 

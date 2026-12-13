@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.applibre.data.Post
+import com.example.applibre.viewmodels.FeedViewModel
 import kotlinx.coroutines.launch
 
 class FeedActivity : AppCompatActivity() {

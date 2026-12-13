@@ -1,4 +1,4 @@
-package com.example.applibre
+package com.example.applibre.viewmodels
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel

@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import com.bumptech.glide.Glide
+import com.example.applibre.viewmodels.FeedViewModel
 
 class CrearPostActivity : AppCompatActivity() {
 
