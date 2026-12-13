@@ -11,7 +11,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.TimeoutCancellationException
 
 // Convierte el error técnico de Firebase en un mensaje claro en español
-fun mensajeDeError(e: Exception): String = when (e) {
+fun mensajeDeError(e: Throwable): String = when (e) {
     is FirebaseNetworkException -> "No hay conexión a internet"
     // Debe ir antes que InvalidCredentials, porque es una subclase suya
     is FirebaseAuthWeakPasswordException -> "La contraseña debe tener al menos 6 caracteres"

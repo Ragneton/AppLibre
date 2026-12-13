@@ -53,16 +53,16 @@ class RegistroActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.estado.collect { estado ->
                     when (estado) {
-                        is EstadoAuth.Reposo -> {}
-                        is EstadoAuth.Cargando -> {
+                        is EstadoOperacion.Reposo -> {}
+                        is EstadoOperacion.Cargando -> {
                             progress.visibility = View.VISIBLE
                             btnCrear.isEnabled = false
                         }
-                        is EstadoAuth.Exito -> {
+                        is EstadoOperacion.Exito -> {
                             estado.aviso?.let { aviso(it) }
                             abrirPrincipal()
                         }
-                        is EstadoAuth.Error -> {
+                        is EstadoOperacion.Error -> {
                             progress.visibility = View.GONE
                             btnCrear.isEnabled = true
                             Toast.makeText(this@RegistroActivity, estado.mensaje, Toast.LENGTH_LONG).show()

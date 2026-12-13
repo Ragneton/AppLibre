@@ -12,8 +12,6 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlin.time.Duration.Companion.milliseconds
-
 
 class ComunidadRepository {
     private val auth = FirebaseAuth.getInstance()

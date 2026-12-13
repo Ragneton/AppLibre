@@ -10,39 +10,39 @@ import kotlinx.coroutines.launch
 class AuthViewModel : ViewModel() {
     private val repositorio = ComunidadRepository()
 
-    private val _estado = MutableStateFlow<EstadoAuth>(EstadoAuth.Reposo)
-    val estado: StateFlow<EstadoAuth> = _estado
+    private val _estado = MutableStateFlow<EstadoOperacion>(EstadoOperacion.Reposo)
+    val estado: StateFlow<EstadoOperacion> = _estado
 
     fun haySesion(): Boolean = repositorio.haySesion()
 
     fun iniciarSesion(correo: String, password: String) {
-        _estado.value = EstadoAuth.Cargando
+        _estado.value = EstadoOperacion.Cargando
         viewModelScope.launch {
             try {
                 repositorio.iniciarSesion(correo, password)
-                _estado.value = EstadoAuth.Exito()
+                _estado.value = EstadoOperacion.Exito()
             } catch (e: Exception) {
-                _estado.value = EstadoAuth.Error(mensajeDeError(e))
+                _estado.value = EstadoOperacion.Error(mensajeDeError(e))
             }
         }
     }
 
     fun registrar(nombre: String, correo: String, password: String) {
-        _estado.value = EstadoAuth.Cargando
+        _estado.value = EstadoOperacion.Cargando
         viewModelScope.launch {
             try {
                 val perfilGuardado = repositorio.registrar(nombre, correo, password)
-                _estado.value = EstadoAuth.Exito(
+                _estado.value = EstadoOperacion.Exito(
                     if (perfilGuardado) null else "Cuenta creada, pero no se pudo guardar tu perfil"
                 )
             } catch (e: Exception) {
-                _estado.value = EstadoAuth.Error(mensajeDeError(e))
+                _estado.value = EstadoOperacion.Error(mensajeDeError(e))
             }
         }
     }
 
     // Se llama tras mostrar un error, para no repetirlo al girar la pantalla
     fun reiniciar() {
-        _estado.value = EstadoAuth.Reposo
+        _estado.value = EstadoOperacion.Reposo
     }
 }

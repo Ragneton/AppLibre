@@ -58,13 +58,13 @@ class LoginActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.estado.collect { estado ->
                     when (estado) {
-                        is EstadoAuth.Reposo -> {}
-                        is EstadoAuth.Cargando -> {
+                        is EstadoOperacion.Reposo -> {}
+                        is EstadoOperacion.Cargando -> {
                             progress.visibility = View.VISIBLE
                             btnLogin.isEnabled = false
                         }
-                        is EstadoAuth.Exito -> abrirPrincipal()
-                        is EstadoAuth.Error -> {
+                        is EstadoOperacion.Exito -> abrirPrincipal()
+                        is EstadoOperacion.Error -> {
                             progress.visibility = View.GONE
                             btnLogin.isEnabled = true
                             Toast.makeText(this@LoginActivity, estado.mensaje, Toast.LENGTH_LONG).show()
